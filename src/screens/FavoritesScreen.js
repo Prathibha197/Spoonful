@@ -1,48 +1,99 @@
-import { FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import React from 'react';
+import { View, Text, StyleSheet, FlatList, SafeAreaView } from 'react-native';
+import { useTheme } from '../context/ThemeContext';
+import { useApp } from '../context/AppContext';
+import RecipeCard from '../components/RecipeCard';
+import { Ionicons } from '@expo/vector-icons';
 
-const SAVED_RECIPES = [
-  { id: '1', title: 'Spicy Garlic Pasta', time: '15 Min', image: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&q=80&w=400' },
-  { id: '2', title: 'Grilled Lemon Chicken', time: '30 Min', image: 'https://images.unsplash.com/photo-1598514982205-f36b96d1e8d4?auto=format&fit=crop&q=80&w=400' },
-];
-
-export default function FavoritesScreen() {
-  const renderItem = ({ item }) => (
-    <TouchableOpacity style={styles.card}>
-      <Image source={{ uri: item.image }} style={styles.image} />
-      <View style={styles.cardInfo}>
-        <Text style={styles.cardTitle}>{item.title}</Text>
-        <Text style={styles.cardTime}>⏱️ {item.time}</Text>
-      </View>
-    </TouchableOpacity>
-  );
+export default function FavoritesScreen({ navigation }) {
+  const { theme } = useTheme();
+  const { favorites } = useApp();
 
   return (
-    <SafeAreaView style={styles.container} edges={['top']}>
+    <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
+      {/* Header */}
       <View style={styles.header}>
-        <Text style={styles.title}>Saved Recipes</Text>
+        <Text style={[styles.title, { color: theme.colors.text }]}>Favorite Recipes</Text>
+        <Text style={[styles.subtitle, { color: theme.colors.textSecondary }]}>
+          Your handpicked culinary collection ❤️
+        </Text>
       </View>
-      <FlatList
-        data={SAVED_RECIPES}
-        keyExtractor={item => item.id}
-        renderItem={renderItem}
-        contentContainerStyle={styles.list}
-      />
+
+      {/* Favorites List */}
+      {favorites.length === 0 ? (
+        <View style={styles.centered}>
+          <View style={[styles.heartBg, { backgroundColor: theme.colors.accentLight }]}>
+            <Ionicons name="heart-dislike-outline" size={48} color={theme.colors.primary} />
+          </View>
+          <Text style={[styles.emptyText, { color: theme.colors.text }]}>Your heart list is empty</Text>
+          <Text style={[styles.emptySubtitle, { color: theme.colors.textSecondary }]}>
+            Tap the heart icon on any recipe card to save it here for quick access later.
+          </Text>
+        </View>
+      ) : (
+        <FlatList
+          data={favorites}
+          keyExtractor={(item) => item.idMeal}
+          numColumns={2}
+          renderItem={({ item }) => (
+            <RecipeCard
+              recipe={item}
+              onPress={() => navigation.navigate('RecipeDetail', { recipeId: item.idMeal, mealName: item.strMeal })}
+            />
+          )}
+          contentContainerStyle={styles.listContainer}
+          showsVerticalScrollIndicator={false}
+        />
+      )}
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F8F9FA' },
-  header: { padding: 20, paddingBottom: 10 },
-  title: { fontSize: 28, fontWeight: 'bold', color: '#2B2D42' },
-  list: { paddingHorizontal: 20 },
-  card: { 
-    flexDirection: 'row', backgroundColor: '#FFFFFF', borderRadius: 12, 
-    marginBottom: 15, overflow: 'hidden', borderWidth: 1, borderColor: '#EDF2F4'
+  container: {
+    flex: 1,
   },
-  image: { width: 100, height: 100, backgroundColor: '#EDF2F4' },
-  cardInfo: { flex: 1, padding: 15, justifyContent: 'center' },
-  cardTitle: { fontSize: 16, fontWeight: '700', color: '#2B2D42', marginBottom: 5 },
-  cardTime: { fontSize: 14, color: '#8D99AE' }
+  header: {
+    paddingHorizontal: 16,
+    paddingTop: 16,
+    paddingBottom: 12,
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: '900',
+  },
+  subtitle: {
+    fontSize: 12,
+    fontWeight: '600',
+    marginTop: 2,
+  },
+  listContainer: {
+    paddingHorizontal: 8,
+    paddingBottom: 24,
+  },
+  centered: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 40,
+  },
+  heartBg: {
+    width: 96,
+    height: 96,
+    borderRadius: 48,
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  emptyText: {
+    fontSize: 18,
+    fontWeight: '800',
+  },
+  emptySubtitle: {
+    fontSize: 12,
+    textAlign: 'center',
+    marginTop: 8,
+    lineHeight: 18,
+    marginHorizontal: 10,
+  },
 });
